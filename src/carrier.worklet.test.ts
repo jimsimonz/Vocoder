@@ -273,8 +273,8 @@ describe("velocity", () => {
   it("plays a softly struck note quieter than a hard one, and one with no velocity as hard", () => {
     const hard = loudness(1), soft = loudness(0.1);
     expect(hard).toBeGreaterThan(0);
-    expect(soft).toBeLessThan(hard * 0.8);
-    expect(soft).toBeGreaterThan(hard * 0.2);
+    expect(soft).toBeLessThan(hard * 0.4);
+    expect(soft).toBeGreaterThan(0);
     expect(loudness(NaN)).toBeCloseTo(hard, 6);
   });
 });

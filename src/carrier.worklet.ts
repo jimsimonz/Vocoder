@@ -71,7 +71,7 @@ class Note {
   held = false;
   /** When it started, and when it was let go (counters: which is oldest). */
   age = 0;
-  /** How hard it was struck (velocity: 0.35 soft .. 1 hardest), and the level heard, gliding to it (no click when a sounding note is struck again). */
+  /** How hard it was struck (velocity, on the Sampler's curve: 0.08 softest .. 1 hardest), and the level heard, gliding to it (no click when a sounding note is struck again). */
   level = 1;
   levelNow = 1;
   phase = 0;
@@ -161,7 +161,7 @@ export class PolyVoice implements Voice {
       n.phase = 0; n.sub = 1; n.env = 0; n.gate = 0;
       n.s1 = n.s2 = n.s3 = n.s4 = 0;
     }
-    n.level = 0.35 + 0.65 * clamp(Number.isFinite(velocity) ? velocity : 1, 0, 1);
+    n.level = 0.08 + 0.92 * Math.pow(clamp(Number.isFinite(velocity) ? velocity : 1, 0, 1), 1.6);
     if (!n.active) n.levelNow = n.level;
     n.note = note;
     n.active = true;
