@@ -71,6 +71,9 @@ class Note {
   held = false;
   /** When it started, and when it was let go (counters: which is oldest). */
   age = 0;
+  /** How hard it was struck (velocity: 0.35 soft .. 1 hardest), and the level heard, gliding to it (no click when a sounding note is struck again). */
+  level = 1;
+  levelNow = 1;
   phase = 0;
   /** The sub's half: +1 or -1, flipping each cycle. */
   sub = 1;
@@ -142,7 +145,7 @@ export class PolyVoice implements Voice {
 
   // ------------------------------------------------------------------ the voice contract
 
-  noteOn(note: number, _velocity: number, _o: NoteOnOptions): void {
+  noteOn(note: number, velocity: number, _o: NoteOnOptions): void {
     const notes = this.notes;
     // The same key again: that note restarts. Otherwise a free one (silent longest), else the
     // one let go longest ago, else the oldest held.
@@ -158,6 +161,8 @@ export class PolyVoice implements Voice {
       n.phase = 0; n.sub = 1; n.env = 0; n.gate = 0;
       n.s1 = n.s2 = n.s3 = n.s4 = 0;
     }
+    n.level = 0.35 + 0.65 * clamp(Number.isFinite(velocity) ? velocity : 1, 0, 1);
+    if (!n.active) n.levelNow = n.level;
     n.note = note;
     n.active = true;
     n.held = true;
@@ -273,7 +278,7 @@ export class PolyVoice implements Voice {
         v = (y1 - n.s2) * G; const y2 = v + n.s2; n.s2 = y2 + v;
         v = (y2 - n.s3) * G; const y3 = v + n.s3; n.s3 = y3 + v;
         v = (y3 - n.s4) * G; const y4 = v + n.s4; n.s4 = y4 + v;
-        mix += y4 * amp;
+        mix += y4 * amp * (n.levelNow += (n.level - n.levelNow) * 0.01);
       }
       mix *= this.levelS * 1.1;
       // The high-pass (one for the instrument): flat with a bass lift at 0, flat at 1, then two corners.

@@ -281,7 +281,7 @@ export function createVocoderMachine(context: ModuleContext) {
    */
   const pressOf = new Map<number, number>();
   let presses = 0;
-  const keyDownHere = async (note: number, scheduled = false) => {
+  const keyDownHere = async (note: number, velocity: number | undefined, scheduled = false) => {
     const press = ++presses;
     pressOf.set(note, press);
     // HOLD: the first key of a new chord lets the chord it kept go.
@@ -298,7 +298,7 @@ export function createVocoderMachine(context: ModuleContext) {
     if (scheduled || !(await ensureAudio())) return;
     if (pressOf.get(note) !== press) return; // a newer press of this note sounds instead
     if (arpOn()) updateArp();
-    else if (held.has(note)) seq?.noteOn(note);
+    else if (held.has(note)) seq?.noteOn(note, velocity === undefined ? undefined : { velocity });
   };
   /** A key comes up on this copy. */
   const keyUpHere = (note: number, scheduled = false) => {
@@ -319,7 +319,7 @@ export function createVocoderMachine(context: ModuleContext) {
     schedule: () => {}, trigger: () => {}, // (no pads)
     cancelNotes: (notes) => seq?.cancelNotes(notes),
     scheduleNotes: (keys) => { if (!seq || arpOn()) return false; seq.scheduleNotes(keys); return true; },
-    noteOn: (note, o) => { void keyDownHere(note, o?.scheduled); },
+    noteOn: (note, o) => { void keyDownHere(note, o?.velocity, o?.scheduled); },
     noteOff: (note, o) => keyUpHere(note, o?.scheduled),
   }, { grid: 0 });
 
@@ -366,8 +366,11 @@ export function createVocoderMachine(context: ModuleContext) {
     /** Is this key held down on this copy (by anyone in the room), or kept by HOLD? */
     isHeld: (note: number): boolean => held.has(note) || (holdOn() && kept.has(note)),
 
-    /** A key goes down: for everyone (false when this player may not play now). */
-    keyDown(note: number, beat?: number): boolean { return live.noteOn(note, { beat }); },
+    /**
+     * A key goes down: for everyone (false when this player may not play now). `velocity` 0..1: how
+     * hard (a MIDI keyboard's, or how fast a finger struck the key); none plays at full level.
+     */
+    keyDown(note: number, beat?: number, velocity?: number): boolean { return live.noteOn(note, { beat, ...(velocity === undefined ? {} : { velocity }) }); },
     /** A key comes up. */
     keyUp(note: number, beat?: number, flush?: boolean): boolean { return live.noteOff(note, { beat, flush }); },
 

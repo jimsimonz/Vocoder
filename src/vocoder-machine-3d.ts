@@ -277,7 +277,8 @@ export class VocoderMachine3DSystem extends createSystem({}) {
         owner: m.context.instance, capTopOffset: spec.h, pressThreshold: musical ? PRESS_AT_M : BUTTON_PRESS_AT_M,
         // The keyboard's keys are one glide group: slide a held finger along them and each key plays.
         ...(musical ? { glide: "keys" } : {}),
-        onButtonPush: () => this.press(key),
+        // press.velocity: how hard the key was struck (1..127), measured by the engine; absent for a glide or a click.
+        onButtonPush: (_entity: unknown, press?: { glide: boolean; velocity?: number }) => this.press(key, press?.velocity),
         onButtonRelease: () => this.lift(key),
         onButtonCancel: () => this.lift(key),
       };
@@ -423,12 +424,12 @@ export class VocoderMachine3DSystem extends createSystem({}) {
   }
 
   /** A key or button goes down. */
-  private press(k: Key) {
+  private press(k: Key, velocity?: number) {
     const m = model?.machine;
     if (!m) return;
     m.wake();
     // A key: for the whole room (playTogether); held keys light from the machine's (everyone's) held set.
-    if (k.spec.note !== undefined) { if (!k.down) { k.down = true; m.keyDown(k.spec.note); this.dirty = true; } return; }
+    if (k.spec.note !== undefined) { if (!k.down) { k.down = true; m.keyDown(k.spec.note, undefined, velocity === undefined ? undefined : velocity / 127); this.dirty = true; } return; }
     if (k.spec.id === "power") return model?.context.requestRemoval();
     if (k.spec.button) m.press(k.spec.button.id);
   }

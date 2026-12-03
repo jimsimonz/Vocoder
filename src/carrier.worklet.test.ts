@@ -263,3 +263,18 @@ describe("the carrier voice", () => {
     expect(share).toBeLessThan(0.05); // a desktop; a Quest is a few times slower
   });
 });
+
+describe("velocity", () => {
+  const loudness = (velocity: number) => {
+    const v = voice();
+    v.noteOn(48, velocity, { accent: false, slide: false, at: 0 });
+    return rms(render(v, 0.3)[0]);
+  };
+  it("plays a softly struck note quieter than a hard one, and one with no velocity as hard", () => {
+    const hard = loudness(1), soft = loudness(0.1);
+    expect(hard).toBeGreaterThan(0);
+    expect(soft).toBeLessThan(hard * 0.8);
+    expect(soft).toBeGreaterThan(hard * 0.2);
+    expect(loudness(NaN)).toBeCloseTo(hard, 6);
+  });
+});

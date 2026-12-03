@@ -23,7 +23,8 @@ async function install(world: World, context: ModuleContext): Promise<InstalledM
   // keys play these keys, for the whole room, exactly as a press on the 3D keyboard does.
   // A step sequencer's notes (another module's note output) carry their beat: played on it, for the room.
   // A flush (the sequencer stopped or was removed): the note ends now, whatever was still scheduled for it.
-  context.midi.onNote(({ on, note, beat, flush }) => { if (on) machine.keyDown(note, beat); else machine.keyUp(note, beat, flush); }, { early: true });
+  // Its velocity (1..127) sets how loud the note is.
+  context.midi.onNote(({ on, note, velocity, beat, flush }) => { if (on) machine.keyDown(note, beat, velocity / 127); else machine.keyUp(note, beat, flush); }, { early: true });
   const body = () => world.getSystem(VocoderMachine3DSystem);
   // Its lesson: the container's guide teaches its first words (the "?" after the M and S). No voice
   // clips yet: a desktop browser speaks the lines, a headset shows them.
