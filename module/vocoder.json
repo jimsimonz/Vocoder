@@ -1,0 +1,23 @@
+{
+  "id": "vocoder",
+  "name": "Vocoder",
+  "entry": "vocoder.js",
+  "contract": 36,
+  "thumbnail": "vocoder-thumbnail.jpg",
+  "miniature": "vocoder-miniature.glb",
+  "miniatureHash": "a1e9129a26e9",
+  "author": {
+    "name": "AliveIn Tech Ltd"
+  },
+  "again": "another",
+  "shared": [
+    "@engine/api/iwsdk/module",
+    "@engine/api/module",
+    "@iwsdk/core",
+    "three"
+  ],
+  "files": [
+    "assets/carrier.worklet-Bm9rJnRx.js",
+    "assets/vocoder.worklet-Dx-xs3gL.js"
+  ]
+}
