@@ -18,13 +18,13 @@
     "check:removal": "alive-module check"
   },
   "dependencies": {
-    "@iwsdk/core": "1.1.0",
+    "@iwsdk/core": "1.2.0",
     "@pmndrs/uikit": "1.0.76",
     "@react-three/uikit-horizon": "1.0.68",
     "alive-engine": "github:jimsimonz/AliveEngine#main"
   },
   "devDependencies": {
-    "@iwsdk/vite-plugin-dev": "1.1.0",
+    "@iwsdk/vite-plugin-dev": "1.2.0",
     "@types/node": "^22.14.0",
     "@types/three": "^0.185.0",
     "three": "npm:super-three@0.185.0",
@@ -35,8 +35,8 @@
   },
   "overrides": {
     "three": "npm:super-three@0.185.0",
-    "playwright": "1.60.0",
-    "playwright-core": "1.60.0",
+    "playwright": "1.65.1",
+    "playwright-core": "1.65.1",
     "@pmndrs/uikit": "1.0.76",
     "@pmndrs/uikit-horizon": "1.0.76",
     "@pmndrs/uikit-lucide": "1.0.76",
